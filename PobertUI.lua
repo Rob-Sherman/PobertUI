@@ -837,6 +837,15 @@ local function SetupPlayerFrame()
     SetupHealthBar()
 end
 
+-- Update target spell bar position
+local function UpdateTargetSpellBar()
+    local spellBar = TargetFrameSpellBar
+    if spellBar then
+        spellBar:ClearAllPoints()
+        spellBar:SetPoint("TOP", TargetFrame, "BOTTOM", 0, -10)
+    end
+end
+
 -- Target Frame 
 local function SetupTargetFrame()
     if TargetFrame then
@@ -1064,11 +1073,7 @@ local function SetupTargetFrame()
     end
     
     -- Position the target frame spell bar
-    local spellBar = TargetFrameSpellBar
-    if spellBar then
-        spellBar:ClearAllPoints()
-        spellBar:SetPoint("TOP", TargetFrame, "BOTTOM", 0, -10)
-    end
+    UpdateTargetSpellBar()
     
     ColorResourceBars(manaBar, "target")
 
@@ -1647,5 +1652,17 @@ pFrame:RegisterEvent("UNIT_PET")
 pFrame:RegisterEvent("UNIT_TARGET")
 pFrame:RegisterEvent("PLAYER_TOTEM_UPDATE")
 
+-- Register for target spell cast events
+tFrame:RegisterUnitEvent("UNIT_SPELLCAST_START", "target")
+tFrame:RegisterUnitEvent("UNIT_SPELLCAST_STOP", "target")
+tFrame:RegisterUnitEvent("UNIT_SPELLCAST_SUCCEEDED", "target")
+tFrame:RegisterUnitEvent("UNIT_SPELLCAST_FAILED", "target")
+tFrame:RegisterUnitEvent("UNIT_SPELLCAST_INTERRUPTED", "target")
+
+tFrame:SetScript("OnEvent", function(self, event, unit)
+    if unit == "target" then
+        UpdateTargetSpellBar()
+    end
+end)
 
 print("|cff9009bdPobertUI v0.1|r loaded.")
