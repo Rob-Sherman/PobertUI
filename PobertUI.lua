@@ -1063,6 +1063,13 @@ local function SetupTargetFrame()
         manaBar.LeftText:SetPoint("LEFT", manaBar, "LEFT", 15, 0)
     end
     
+    -- Position the target frame spell bar
+    local spellBar = TargetFrameSpellBar
+    if spellBar then
+        spellBar:ClearAllPoints()
+        spellBar:SetPoint("TOP", TargetFrame, "BOTTOM", 0, -10)
+    end
+    
     ColorResourceBars(manaBar, "target")
 
 end
