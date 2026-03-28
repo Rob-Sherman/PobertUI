@@ -65,6 +65,14 @@ local function SafeHide(obj)
     end
 end
 
+local function MakeClear(obj)
+    if obj then
+        if obj.SetAlpha then
+            obj:SetAlpha(0)
+        end
+    end
+end
+
 -- Fully hide elements that are safe to completely remove
 local function FullHide(obj)
     if obj and obj.Hide then
@@ -497,6 +505,10 @@ local function SetupBossFrame()
         end
     end
 
+    if currentBossCount == 0 then
+        return
+    end
+
     local bossFrameWidth = currentBossCount > 0 and (bossWidth / currentBossCount) - ((bossPadding * (currentBossCount - 1)) / currentBossCount) or bossWidth
 
     for i = 1, 5 do
@@ -527,6 +539,12 @@ local function SetupBossFrame()
                 bossFrame.healthBar.bg:SetPoint("BOTTOMRIGHT", bossFrame.healthBar, "BOTTOMRIGHT", 1, -2)
                 bossFrame.healthBar.bg:SetTexture("Interface\\AddOns\\PobertUI\\Images\\PUF_BarTexture")
                 bossFrame.healthBar.bg:SetVertexColor(0.15, 0.15, 0.15, 0.6)  -- Dark background
+
+                bossFrame.healthBar.shadow = bossFrame:CreateTexture(nil, "BACKGROUND")
+                bossFrame.healthBar.shadow:SetPoint("TOPLEFT", bossFrame.healthBar, "TOPLEFT", -5, 50)
+                bossFrame.healthBar.shadow:SetPoint("BOTTOMRIGHT", bossFrame.healthBar, "BOTTOMRIGHT", 5, 0)
+                bossFrame.healthBar.shadow:SetTexture("Interface\\AddOns\\PobertUI\\Images\\LargeShadow")
+                bossFrame.healthBar.shadow:SetVertexColor(0, 0, 0, 0.8)  -- Semi-transparent black
 
                 local bar = bossFrame.healthBar
 
@@ -600,6 +618,13 @@ local function SetupBossFrame()
                 bar.nameText:SetPoint("BOTTOM", bar, "TOP", 0, 10)
                 bar.nameText:SetText(UnitName(unit))
 
+                -- Add Targetting functionality
+                --bossFrame.clickBox = CreateFrame("Button", nil, bossFrame, "UIPanelButtonTemplate")
+                --bossFrame.clickBox:SetAllPoints(bossFrame)
+                --bossFrame.clickBox:RegisterForClicks("AnyUp")
+                --bossFrame.clickBox:SetAttribute("unit", unit)
+                --bossFrame.clickBox:SetAttribute("type1", "target")
+
                 -- Hook for updates
                 bar:SetScript("OnEvent", function(self, event)
                     if event == "UNIT_HEALTH" or event == "UNIT_MAXHEALTH" then
@@ -623,22 +648,21 @@ local function SetupBossFrame()
             local xOffset = (i - 1) * (bossFrameWidth + bossPadding)
             bossFrame:SetPoint("TOP", UIParent, "TOP", -bossWidth/2 + xOffset + bossFrameWidth/2, -150)
 
+            
+
             -- Update the boss target frame
             local bossTargetFrame = _G["Boss" .. i .. "TargetFrame"]
             if bossTargetFrame then
-                bossTargetFrame.TargetFrameContent.TargetFrameContentContextual.HighLevelTexture:SetScale(4)
-                bossTargetFrame:ClearAllPoints()
-                bossTargetFrame:SetPoint("TOP", bossFrame, "BOTTOM", 0, -10)
+                SafeHide(bossTargetFrame.TargetFrameContainer)
+                SafeHide(bossTargetFrame.TargetFrameContent.TargetFrameContentContextual)
+                SafeHide(bossTargetFrame.TargetFrameContent.TargetFrameContentMain)
 
-
-                if bossTargetFrame.TargetFrameContent.TargetFrameContentMain.LevelText then
-                    bossTargetFrame.TargetFrameContent.TargetFrameContentMain.LevelText:Hide()
-                end
 
                 local spellBar = _G["Boss" .. i .. "TargetFrameSpellBar"]
                 if spellBar then
                     spellBar:ClearAllPoints()
                     spellBar:SetPoint("TOP", bossFrame, "BOTTOM", 0, -10)
+                    spellBar:SetWidth(bossFrameWidth * 0.75)
                 end
             end
 
@@ -841,8 +865,10 @@ end
 local function UpdateTargetSpellBar()
     local spellBar = TargetFrameSpellBar
     if spellBar then
+        local iconWidth = 20
         spellBar:ClearAllPoints()
-        spellBar:SetPoint("TOP", TargetFrame, "BOTTOM", 0, -10)
+        spellBar:SetPoint("TOPLEFT", TargetFrame, "BOTTOMLEFT", iconWidth, -10)
+        spellBar:SetWidth(CONFIG.playerWidth - iconWidth)
     end
 end
 
@@ -1644,6 +1670,7 @@ pFrame:RegisterEvent("UNIT_ENTERED_VEHICLE")
 pFrame:RegisterEvent("PLAYER_REGEN_DISABLED")
 pFrame:RegisterEvent("UNIT_DISPLAYPOWER")
 pFrame:RegisterEvent("UNIT_MAXPOWER", "player")
+pFrame:RegisterEvent("INSTANCE_ENCOUNTER_ENGAGE_UNIT")
 
 pFrame:RegisterUnitEvent("UNIT_POWER_UPDATE", "player")
 pFrame:RegisterUnitEvent("UNIT_POWER_FREQUENT", "player")

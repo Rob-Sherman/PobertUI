@@ -1,6 +1,6 @@
-## Interface: 120000
+## Interface: 120001
 ## Author: Pobert
-## Title: PobertUI |cff9009bd(Midnight Beta)|r
+## Title: PobertUI |cff9009bd(Midnight)|r
 ## Version: 0.1
 ## SavedVariables: PUI_DB
 
